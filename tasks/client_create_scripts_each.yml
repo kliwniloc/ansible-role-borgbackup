@@ -21,7 +21,7 @@
 - name: Insert Backup job block into scripts
   ansible.builtin.blockinfile:
     path: "{{ script_location }}"
-    marker: "## {mark} ANSIBLE MANAGED BLOCK for server: {{ borg_server_host_url }}"
+    marker: "## {mark} ANSIBLE MANAGED BLOCK for {{ borg_server_host_url }}/{{ borg_repo_name }}"
     block: |
       export BORG_PASSPHRASE={{ borg_passphrase | quote }}
       borg create -C {{ borg_compression }} \
