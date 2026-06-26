@@ -2,13 +2,10 @@
 dependency:
   name: galaxy
 
-
 driver:
   name: docker
 
-
 platforms:
-
   - name: borg-client
     image: ${MOLECULE_DISTRO_CLIENT:-debian:12}
     dockerfile: Dockerfile.j2
@@ -22,16 +19,19 @@ platforms:
     networks:
       - name: molecule-container-net
 
-  - name: borg-client-success-exit-status
+  - name: borg-client-2
     image: ${MOLECULE_DISTRO_CLIENT:-debian:12}
     dockerfile: Dockerfile.j2
     pre_build_image: false
     privileged: true
-    docker_networks:
+    networks:
       - name: molecule-container-net
-        driver_options:
-          # Setting the mtu size due to issues with docker and VPN
-          com.docker.network.driver.mtu: 1420
+
+  - name: borg-client-multi
+    image: ${MOLECULE_DISTRO_CLIENT:-debian:12}
+    dockerfile: Dockerfile.j2
+    pre_build_image: false
+    privileged: true
     networks:
       - name: molecule-container-net
 
@@ -43,12 +43,10 @@ platforms:
     networks:
       - name: molecule-container-net
 
-
 provisioner:
   name: ansible
   playbooks:
     converge: ${MOLECULE_PLAYBOOK:-converge.yml}
-    side_effect: ${MOLECULE_PLAYBOOK:-side_effect.yml}
 
 verifier:
   name: testinfra

@@ -34,7 +34,7 @@
       {{ "--append-only" if borg_mode_append_only }}
       --restrict-to-repository {{ borg_repo_name }}"
       {{ ssh_key.public_key }} root@{{ inventory_hostname }}
-    search_string: "{{ ssh_key.public_key }}"
+    search_string: --restrict-to-repository {{ borg_repo_name }}" {{ ssh_key.public_key }}
     state: present
   become: true
   delegate_to: "{{ borg_server_host }}"
