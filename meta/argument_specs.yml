@@ -3,9 +3,9 @@ argument_specs:
   main:
     options:
 
-################################################################################
-# Required
-################################################################################
+      ################################################################################
+      # Required
+      ################################################################################
       borg_server_host:
         type: str
         required: true
@@ -14,13 +14,13 @@ argument_specs:
         type: str
         required: true
 
-################################################################################
-# Optional
-################################################################################
+      ################################################################################
+      # Optional
+      ################################################################################
       borg_server_host_url:
         type: str
         required: false
-        default: '{{ borg_server_host }}'
+        default: "{{ borg_server_host }}"
 
       borg_server_user_home:
         type: str
@@ -30,12 +30,12 @@ argument_specs:
       borg_repo_name:
         type: str
         required: false
-        default: '{{ inventory_hostname }}'
+        default: "{{ inventory_hostname }}"
 
       borg_backup_name_format:
         type: str
         required: false
-        default: '{hostname}-{now:%Y-%m-%dT%H:%M:%S}'
+        default: "{hostname}-{now:%Y-%m-%dT%H:%M:%S}"
 
       borg_mode_append_only:
         type: bool
@@ -52,13 +52,11 @@ argument_specs:
         elements: str
         required: false
         default: []
-
       borg_excluded_dirs:
         type: list
         elements: str
         required: false
         default: []
-
       borg_passphrase:
         type: str
         required: false
@@ -85,12 +83,12 @@ argument_specs:
       borg_backup_argument:
         type: str
         required: false
-        default: '{ borg_server_host_url }'
+        default: "{ borg_server_host_url }"
 
       borg_systemd_oncalendar:
         type: str
         required: false
-        default: '*-*-* 02:00:00'
+        default: "*-*-* 02:00:00"
 
       borg_systemd_accuracysec:
         type: str

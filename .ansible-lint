@@ -1,6 +1,7 @@
 # https://ansible-lint.readthedocs.io
 ---
-exclude_paths: []
+exclude_paths:
+  - molecule/default/decryption_keys.yml
 
 use_default_rules: true
 

@@ -1,27 +1,27 @@
 ---
 - name: Create script for automatic borg backup
   ansible.builtin.file:
-    dest: '{{ script_location }}'
+    dest: "{{ script_location }}"
     state: touch
     owner: root
     group: root
     modification_time: preserve
     access_time: preserve
-    mode: '0711'
+    mode: "0711"
   become: true
 
 - name: Insert shebang into backup script
   ansible.builtin.lineinfile:
-    path: '{{ script_location }}'
-    line: '#!/bin/bash'
+    path: "{{ script_location }}"
+    line: "#!/bin/bash"
     insertbefore: BOF
     state: present
   become: true
 
 - name: Insert Backup job block into scripts
   ansible.builtin.blockinfile:
-    path: '{{ script_location }}'
-    marker: '## {mark} ANSIBLE MANAGED BLOCK for server: {{ borg_server_host_url }}'
+    path: "{{ script_location }}"
+    marker: "## {mark} ANSIBLE MANAGED BLOCK for server: {{ borg_server_host_url }}"
     block: |
       export BORG_PASSPHRASE={{ borg_passphrase | quote }}
       borg create -C {{ borg_compression }} \

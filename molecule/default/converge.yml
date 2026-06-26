@@ -29,10 +29,11 @@
 
         - name: Set ssh_key
           ansible.builtin.set_fact:
-            borg_server_host_ssh_key: '{{ borg_server_ssh_keyscan.stdout
+            borg_server_host_ssh_key: >-
+              {{ borg_server_ssh_keyscan.stdout
               | split(" ")
               | reject("search", borg_server_host)
-              | join(" ") }}'
+              | join(" ") }}
 
     - name: Allow additional successful exit codes on alternate client
       ansible.builtin.set_fact:
