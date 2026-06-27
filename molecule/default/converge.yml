@@ -146,6 +146,7 @@
         borg_ssh_key_per_repo: true
         borg_ssh_key_type: ed25519
         borg_mode_append_only: true
+        borg_storage_quota: 10G
         borg_compression: zstd
         borg_included_dirs:
           - /etc
@@ -159,6 +160,7 @@
         borg_ssh_key_per_repo: true
         borg_ssh_key_type: ed25519
         borg_mode_append_only: false
+        borg_storage_quota: 50G
         borg_compression: lz4
         borg_included_dirs:
           - /home

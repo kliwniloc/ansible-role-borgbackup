@@ -42,6 +42,11 @@ argument_specs:
         required: false
         default: false
 
+      borg_storage_quota:
+        type: str
+        required: false
+        default: ""
+
       borg_compression:
         type: str
         required: false
