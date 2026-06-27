@@ -5,6 +5,7 @@
     - borg-client-2
     - borg-client-multi
     - borg-client-nonroot
+    - borg-client-multi-keys
 
   vars:
     borg_server_host: borg-server
@@ -127,3 +128,40 @@
         borg_included_dirs:
           - /etc
         borg_excluded_dirs: []
+
+- name: Converge - Per-repo SSH keys with different append-only settings
+  hosts: borg-client-multi-keys
+  serial: 1
+
+  vars:
+    borg_server_host: borg-server
+    borg_server_user_home: /opt/borg
+    borg_decryption_keys_yaml_path: "{{ playbook_dir }}/decryption_keys.yml"
+
+  roles:
+    - role: kliwniloc.borgbackup
+      vars:
+        borg_repo_name: configs-keys
+        borg_backup_argument: configs-keys
+        borg_ssh_key_per_repo: true
+        borg_ssh_key_type: ed25519
+        borg_mode_append_only: true
+        borg_compression: zstd
+        borg_included_dirs:
+          - /etc
+        borg_excluded_dirs: []
+        borg_systemd_oncalendar: "*-*-* 02:00:00"
+
+    - role: kliwniloc.borgbackup
+      vars:
+        borg_repo_name: home-data-keys
+        borg_backup_argument: home-data-keys
+        borg_ssh_key_per_repo: true
+        borg_ssh_key_type: ed25519
+        borg_mode_append_only: false
+        borg_compression: lz4
+        borg_included_dirs:
+          - /home
+        borg_excluded_dirs:
+          - /home/*/.cache
+        borg_systemd_oncalendar: "*-*-* 04:00:00"

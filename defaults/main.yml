@@ -18,6 +18,12 @@ borg_client_user: root
 # Options: ed25519 (recommended), rsa, ecdsa
 borg_ssh_key_type: rsa
 
+# Generate a unique SSH keypair per server+repo combination.
+# When true, each (borg_server_host_url, borg_repo_name) gets its own SSH key
+# and authorized_keys entry. Enables per-repo quotas and independent append-only
+# settings. Keys are named: id_{type}_borgbackup_{server}_{repo}
+borg_ssh_key_per_repo: false
+
 ################################################################################
 # Borg Server Host Configuration
 ################################################################################

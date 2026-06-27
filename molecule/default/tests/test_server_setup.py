@@ -1,5 +1,6 @@
 """Tests for borg server setup and repository configuration"""
 import pytest
+import re
 
 testinfra_hosts = ['borg-server']
 
@@ -62,8 +63,13 @@ class TestBorgSSHSetup:
     def test_authorized_keys_multi_instance_repo_count(self, host):
         auth_keys = host.file('/opt/borg/.ssh/authorized_keys')
         content = auth_keys.content_string
-        configs_count = content.count('/opt/borg/configs')
-        home_data_count = content.count('/opt/borg/home-data')
+
+        restricted_repos = re.findall(
+            r'--restrict-to-repository ([^\s"]+)',
+            content,
+        )
+        configs_count = restricted_repos.count('/opt/borg/configs')
+        home_data_count = restricted_repos.count('/opt/borg/home-data')
 
         assert configs_count == 1, f"configs repo should appear once in authorized_keys, found {configs_count}"
         assert home_data_count == 1, f"home-data repo should appear once in authorized_keys, found {home_data_count}"
@@ -71,11 +77,18 @@ class TestBorgSSHSetup:
     def test_authorized_keys_format_valid(self, host):
         auth_keys = host.file('/opt/borg/.ssh/authorized_keys')
         content = auth_keys.content_string
+        valid_hosts = (
+            'borg-client',
+            'borg-client-2',
+            'borg-client-multi',
+            'borg-client-nonroot',
+            'borg-client-multi-keys',
+        )
         for line in content.split('\n'):
             if not line.strip():
                 continue
             assert line.startswith('restrict,command="borg serve'), f"Line should start with restrict,command: {line[:50]}"
-            assert '@' in line and line.rstrip().endswith(('borg-client', 'borg-client-2', 'borg-client-multi', 'borg-client-nonroot')), f"Line should contain user@hostname marker: {line[-40:]}"
+            assert '@' in line and line.rstrip().endswith(valid_hosts), f"Line should contain user@hostname marker: {line[-40:]}"
             assert '--restrict-to-repository' in line, f"Line should have repo restriction: {line[:80]}"
 
     def test_authorized_keys_multi_instance_no_cross_host_repos(self, host):
@@ -85,7 +98,7 @@ class TestBorgSSHSetup:
 
         multi_lines = [
             line for line in content.split('\n')
-            if line and 'root@borg-client-multi' in line
+            if line.rstrip().endswith('root@borg-client-multi')
         ]
         assert len(multi_lines) == 1, (
             f"Should have exactly one entry for borg-client-multi, found {len(multi_lines)}"
