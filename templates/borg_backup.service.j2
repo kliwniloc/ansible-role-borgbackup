@@ -5,8 +5,8 @@ Wants={{ borg_backup_timer_name }}{{ "@" if borg_backup_argument != "" }}{{ borg
 [Service]
 Type=oneshot
 ExecStart={{ borg_backup_script_location }}
-User=root
-Group=root
+User={{ borg_client_user }}
+Group={{ borg_client_user }}
 {% if borg_backup_service_successful_exit_status | length > 0 %}
 SuccessExitStatus={{ borg_backup_service_successful_exit_status | join(' ') }}
 {% endif %}

@@ -75,7 +75,7 @@ class TestBorgSSHSetup:
             if not line.strip():
                 continue
             assert line.startswith('restrict,command="borg serve'), f"Line should start with restrict,command: {line[:50]}"
-            assert 'root@' in line, f"Line should contain root@ hostname marker: {line[-30:]}"
+            assert '@' in line and line.rstrip().endswith(('borg-client', 'borg-client-2', 'borg-client-multi', 'borg-client-nonroot')), f"Line should contain user@hostname marker: {line[-40:]}"
             assert '--restrict-to-repository' in line, f"Line should have repo restriction: {line[:80]}"
 
     def test_authorized_keys_multi_instance_no_cross_host_repos(self, host):

@@ -35,6 +35,14 @@ platforms:
     networks:
       - name: molecule-container-net
 
+  - name: borg-client-nonroot
+    image: ${MOLECULE_DISTRO_CLIENT:-debian:12}
+    dockerfile: Dockerfile.j2
+    pre_build_image: false
+    privileged: true
+    networks:
+      - name: molecule-container-net
+
   - name: borg-server
     image: ${MOLECULE_DISTRO_SERVER:-debian:12}
     dockerfile: Dockerfile.j2

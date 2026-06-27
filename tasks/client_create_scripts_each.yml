@@ -3,8 +3,8 @@
   ansible.builtin.file:
     dest: "{{ script_location }}"
     state: touch
-    owner: root
-    group: root
+    owner: "{{ borg_client_user }}"
+    group: "{{ borg_client_user }}"
     modification_time: preserve
     access_time: preserve
     mode: "0711"

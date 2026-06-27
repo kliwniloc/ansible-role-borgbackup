@@ -1,5 +1,24 @@
 ---
 ################################################################################
+# Borg Client User Configuration
+################################################################################
+
+# User that runs all client-side operations (SSH key, borg init, backups).
+# Defaults to root. Set to a non-root user for unprivileged backups.
+# The user must exist before running the role.
+borg_client_user: root
+
+# Home directory of the borg_client_user.
+# If not set, the role auto-detects it from the passwd database.
+# Override this only if you need a non-standard home directory location.
+# ---
+# borg_client_user_home: /home/backup
+
+# SSH key type for borg client authentication.
+# Options: ed25519 (recommended), rsa, ecdsa
+borg_ssh_key_type: rsa
+
+################################################################################
 # Borg Server Host Configuration
 ################################################################################
 
