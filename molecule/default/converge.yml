@@ -69,7 +69,7 @@
       vars:
         borg_server_host: borg-server
         borg_server_user_home: /opt/borg
-        borg_decryption_keys_yaml_path: "{{ playbook_dir }}/decryption_keys.yml"
+        borg_decryption_keys_yaml_path: ""
         borg_ssh_key_type: ed25519
         borg_backup_service_successful_exit_status:
           - 1

@@ -140,6 +140,7 @@ borg_passphrase: ""
 # If wish to encrypt the decryption keys, you look into third party tools for
 # that such as ansible-vault, git-crypt or a completely separate secrets
 # management system.
+# Set to empty string to disable exporting decryption keys entirely.
 borg_decryption_keys_yaml_path: "{{ inventory_dir }}/decryption_keys.yml"
 
 # The role creates a script for backing up with the configured parameters that
