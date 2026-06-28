@@ -7,7 +7,6 @@ repos:
       - id: check-added-large-files
       - id: check-yaml
       - id: trailing-whitespace
-      - id: double-quote-string-fixer
       - id: end-of-file-fixer
 
   - repo: https://github.com/ansible-community/ansible-lint.git
@@ -20,3 +19,10 @@ repos:
     rev: v0.43.0
     hooks:
       - id: markdownlint
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.15.20
+    hooks:
+      - id: ruff-check
+        args: [--fix]
+      - id: ruff-format
