@@ -54,6 +54,17 @@ borg_ssh_key_per_repo: false
 # hostnames are globally reachable.
 borg_server_host_url: "{{ borg_server_host }}"
 
+# The user that runs borg serve on the backup server.
+# Defaults to 'borg'. The user must exist before running the role
+# unless borg_server_user_create is true.
+# Change this if your server uses a different borg user.
+borg_server_user: borg
+
+# Whether to automatically create the borg_server_user on the server.
+# When true (default), the user is created automatically.
+# When false, the user must exist before running the role.
+borg_server_user_create: true
+
 # The home directory of the borg user that is created on the borg server.
 # All borg borg client repositories will be saved in this directory on the borg
 # server. e.g. /opt/borg/client1 /opt/borg/client2

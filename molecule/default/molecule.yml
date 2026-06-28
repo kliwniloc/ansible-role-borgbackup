@@ -59,6 +59,14 @@ platforms:
     networks:
       - name: molecule-container-net
 
+  - name: borg-server-2
+    image: ${MOLECULE_DISTRO_SERVER:-debian:12}
+    dockerfile: Dockerfile.j2
+    pre_build_image: false
+    privileged: true
+    networks:
+      - name: molecule-container-net
+
 provisioner:
   name: ansible
   playbooks:

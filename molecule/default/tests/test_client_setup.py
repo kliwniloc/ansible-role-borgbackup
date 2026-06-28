@@ -223,10 +223,14 @@ class TestBackupScript:
             script = host.file('/usr/local/bin/run_borg_backup@borg-server')
             assert script.contains('borg@borg-server')
             assert script.contains('/opt/borg')
-        elif hostname in ('borg-client', 'borg-client-2'):
+        elif hostname == 'borg-client':
             script = host.file('/usr/local/bin/run_borg_backup')
             assert script.contains('borg@borg-server')
             assert script.contains('/opt/borg')
+        elif hostname == 'borg-client-2':
+            script = host.file('/usr/local/bin/run_borg_backup')
+            assert script.contains('backupserver@borg-server-2')
+            assert script.contains('/var/backups')
         else:
             pytest.fail(f"Unexpected hostname: {hostname}")
 

@@ -77,8 +77,8 @@
   ansible.builtin.file:
     path: "{{ borg_server_user_home }}/.ssh/authorized_keys"
     state: touch
-    owner: borg
-    group: borg
+    owner: "{{ borg_server_user }}"
+    group: "{{ borg_server_user }}"
     mode: "0600"
     access_time: preserve
     modification_time: preserve
@@ -161,7 +161,7 @@
 - name: Initialise Borg repository
   ansible.builtin.command: >
     borg init --encryption=repokey
-    borg@{{ borg_server_host_url }}:{{ borg_server_user_home }}/{{ borg_repo_name }}
+    {{ borg_server_user }}@{{ borg_server_host_url }}:{{ borg_server_user_home }}/{{ borg_repo_name }}
   environment:
     BORG_PASSPHRASE: "{{ borg_passphrase }}"
     BORG_RSH: "{{ ('ssh -i ' ~ borg_ssh_key_path) if borg_ssh_key_per_repo else omit }}"
@@ -202,7 +202,7 @@
         - name: If host new read encryption keys
           ansible.builtin.command: >
             borg key export --paper
-            borg@{{ borg_server_host_url }}:{{ borg_server_user_home }}/{{ borg_repo_name }}
+            {{ borg_server_user }}@{{ borg_server_host_url }}:{{ borg_server_user_home }}/{{ borg_repo_name }}
           environment:
             BORG_RSH: "{{ ('ssh -i ' ~ borg_ssh_key_path) if borg_ssh_key_per_repo else omit }}"
           become: true

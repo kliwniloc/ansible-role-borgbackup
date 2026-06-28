@@ -1,4 +1,4 @@
-testinfra_hosts = ['borg-client', 'borg-server']
+testinfra_hosts = ['borg-client', 'borg-server', 'borg-server-2']
 
 
 def test_borg_installed(host):

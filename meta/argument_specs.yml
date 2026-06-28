@@ -17,6 +17,16 @@ argument_specs:
       ################################################################################
       # Optional
       ################################################################################
+      borg_server_user:
+        type: str
+        required: false
+        default: borg
+
+      borg_server_user_create:
+        type: bool
+        required: false
+        default: true
+
       borg_client_user:
         type: str
         required: false
