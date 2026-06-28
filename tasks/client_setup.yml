@@ -7,7 +7,7 @@
 
 - name: Compute borg_client_user_home if not set
   ansible.builtin.set_fact:
-    borg_client_user_home: "{{ getent_passwd[borg_client_user][4] }}"
+    borg_client_user_home: "{{ ansible_facts.getent_passwd[borg_client_user][4] }}"
   when: borg_client_user_home is not defined
 
 - name: Validate borg_client_user home exists

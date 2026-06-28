@@ -24,7 +24,7 @@
     msg: |
       User {{ borg_server_user }} does not exist on {{ borg_server_host }}.
       Please create the user before running this role or set borg_server_user_create: true.
-  when: getent_passwd[borg_server_user] is not defined
+  when: ansible_facts.getent_passwd[borg_server_user] is not defined
   delegate_to: "{{ borg_server_host }}"
 
 - name: Ensure borg server user home directory exists
