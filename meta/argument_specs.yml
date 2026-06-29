@@ -81,6 +81,11 @@ argument_specs:
         required: false
         default: zstd
 
+      borg_create_additional_arguments:
+        type: str
+        required: false
+        default: ""
+
       borg_included_dirs:
         type: list
         elements: str

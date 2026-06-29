@@ -27,7 +27,7 @@
       {% if borg_ssh_key_per_repo %}
       export BORG_RSH="ssh -i {{ borg_ssh_key_path }}"
       {% endif %}
-      borg create -C {{ borg_compression }} \
+      borg create -C {{ borg_compression }}{% if borg_create_additional_arguments %} {{ borg_create_additional_arguments }}{% endif %} \
       {{ borg_server_user }}@{{ borg_server_host_url }}:{{ borg_server_user_home }}/{{ borg_repo_name }}::{{ borg_backup_name_format }} \
       {{ borg_included_dirs | map('quote') | join(' ') }} \
       {% for e in (borg_excluded_dirs | map('quote')) %} --exclude {{ e }} {% endfor %}

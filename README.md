@@ -156,9 +156,22 @@ will be backed up by Borg.
 
 ```yaml
 borg_compression: zstd # -C argument
+borg_create_additional_arguments: "" # Additional borg create options
 borg_passphrase: "" # Env variable
 borg_included_dirs: [] # Positional arguments
 borg_excluded_dirs: [] # --exclude arguments
+```
+
+`borg_create_additional_arguments` lets you pass additional options to `borg
+create`. These arguments are appended after all role-defined options, so
+user-specified options can override defaults. For example:
+
+```yaml
+# Add verbose output
+borg_create_additional_arguments: "--stats --list --filter=AME"
+
+# Stay in one filesystem and exclude caches
+borg_create_additional_arguments: "--one-file-system --exclude-caches"
 ```
 
 To decrypt your backups without the client, we store the decryption keys in a
