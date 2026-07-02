@@ -8,7 +8,7 @@ driver:
 platforms:
   - name: borg-client
     image: ${MOLECULE_DISTRO_CLIENT:-debian:12}
-    dockerfile: Dockerfile.j2
+    dockerfile: ../Dockerfile.j2
     pre_build_image: false
     privileged: true
     docker_networks:
@@ -21,7 +21,7 @@ platforms:
 
   - name: borg-client-2
     image: ${MOLECULE_DISTRO_CLIENT:-debian:12}
-    dockerfile: Dockerfile.j2
+    dockerfile: ../Dockerfile.j2
     pre_build_image: false
     privileged: true
     networks:
@@ -29,7 +29,7 @@ platforms:
 
   - name: borg-client-multi
     image: ${MOLECULE_DISTRO_CLIENT:-debian:12}
-    dockerfile: Dockerfile.j2
+    dockerfile: ../Dockerfile.j2
     pre_build_image: false
     privileged: true
     networks:
@@ -37,7 +37,7 @@ platforms:
 
   - name: borg-client-nonroot
     image: ${MOLECULE_DISTRO_CLIENT:-debian:12}
-    dockerfile: Dockerfile.j2
+    dockerfile: ../Dockerfile.j2
     pre_build_image: false
     privileged: true
     networks:
@@ -45,7 +45,7 @@ platforms:
 
   - name: borg-client-multi-keys
     image: ${MOLECULE_DISTRO_CLIENT:-debian:12}
-    dockerfile: Dockerfile.j2
+    dockerfile: ../Dockerfile.j2
     pre_build_image: false
     privileged: true
     networks:
@@ -53,7 +53,7 @@ platforms:
 
   - name: borg-server
     image: ${MOLECULE_DISTRO_SERVER:-debian:12}
-    dockerfile: Dockerfile.j2
+    dockerfile: ../Dockerfile.j2
     pre_build_image: false
     privileged: true
     networks:
@@ -61,7 +61,7 @@ platforms:
 
   - name: borg-server-2
     image: ${MOLECULE_DISTRO_SERVER:-debian:12}
-    dockerfile: Dockerfile.j2
+    dockerfile: ../Dockerfile.j2
     pre_build_image: false
     privileged: true
     networks:

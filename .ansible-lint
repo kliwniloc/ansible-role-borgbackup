@@ -2,6 +2,8 @@
 ---
 exclude_paths:
   - molecule/default/decryption_keys.yml
+  - molecule/delete/decryption_keys_delete.yml
+  - molecule/delete/decryption_keys_empty_delete.yml
 
 use_default_rules: true
 

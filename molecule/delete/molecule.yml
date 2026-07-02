@@ -1,0 +1,68 @@
+---
+dependency:
+  name: galaxy
+
+driver:
+  name: docker
+
+platforms:
+  - name: borg-server-delete
+    image: ${MOLECULE_DISTRO_SERVER:-debian:12}
+    dockerfile: ../Dockerfile.j2
+    pre_build_image: false
+    privileged: true
+    docker_networks:
+      - name: molecule-delete-net
+        driver_options:
+          com.docker.network.driver.mtu: 1420
+    networks:
+      - name: molecule-delete-net
+
+  - name: borg-client-single-delete
+    image: ${MOLECULE_DISTRO_CLIENT:-debian:12}
+    dockerfile: ../Dockerfile.j2
+    pre_build_image: false
+    privileged: true
+    networks:
+      - name: molecule-delete-net
+
+  - name: borg-client-multi-delete
+    image: ${MOLECULE_DISTRO_CLIENT:-debian:12}
+    dockerfile: ../Dockerfile.j2
+    pre_build_image: false
+    privileged: true
+    networks:
+      - name: molecule-delete-net
+
+  - name: borg-client-per-repo-delete
+    image: ${MOLECULE_DISTRO_CLIENT:-debian:12}
+    dockerfile: ../Dockerfile.j2
+    pre_build_image: false
+    privileged: true
+    networks:
+      - name: molecule-delete-net
+
+  - name: borg-client-nonroot-delete
+    image: ${MOLECULE_DISTRO_CLIENT:-debian:12}
+    dockerfile: ../Dockerfile.j2
+    pre_build_image: false
+    privileged: true
+    networks:
+      - name: molecule-delete-net
+
+  - name: borg-client-never-delete
+    image: ${MOLECULE_DISTRO_CLIENT:-debian:12}
+    dockerfile: ../Dockerfile.j2
+    pre_build_image: false
+    privileged: true
+    networks:
+      - name: molecule-delete-net
+
+provisioner:
+  name: ansible
+  playbooks:
+    prepare: prepare.yml
+    converge: ${MOLECULE_PLAYBOOK:-converge.yml}
+
+verifier:
+  name: testinfra

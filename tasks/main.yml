@@ -1,9 +1,16 @@
 ---
 - name: Install dependencies
   ansible.builtin.include_tasks: installation.yml
+  when: state == "present"
 
 - name: Run setup on server
   ansible.builtin.include_tasks: server_setup.yml
+  when: state == "present"
 
 - name: Run setup on client
   ansible.builtin.include_tasks: client_setup.yml
+  when: state == "present"
+
+- name: Remove borg backup configuration
+  ansible.builtin.include_tasks: absent.yml
+  when: state == "absent"

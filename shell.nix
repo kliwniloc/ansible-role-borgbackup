@@ -40,5 +40,7 @@ pkgs.mkShell {
     molecule --version | head -n 1
     echo "============================================"
     echo "Run: molecule test -s default"
+    echo "Run: molecule test -s delete"
+    echo "Run: molecule test --all"
   '';
 }

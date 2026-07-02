@@ -47,17 +47,6 @@
           | split(" ")
           | reject("search", borg_server_host)
           | join(" ") }}
-      when: borg_server_host_ssh_key is not defined
-
-- name: Setup - Create custom borg user on borg-server-2
-  hosts: borg-server-2
-  tasks:
-    - name: Create backupserver user
-      ansible.builtin.user:
-        name: backupserver
-        home: /var/backups
-        shell: /bin/bash
-      become: true
 
 - name: Converge - Default borg-client
   hosts: borg-client

@@ -15,6 +15,22 @@ argument_specs:
         required: true
 
       ################################################################################
+      # State Configuration
+      ################################################################################
+      state:
+        type: str
+        required: false
+        default: present
+        choices:
+          - present
+          - absent
+
+      borg_dangerously_delete_backups:
+        type: bool
+        required: false
+        default: false
+
+      ################################################################################
       # Optional
       ################################################################################
       borg_server_user:

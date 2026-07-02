@@ -1,5 +1,20 @@
 ---
 ################################################################################
+# State Configuration
+################################################################################
+
+# Desired state of the backup configuration.
+# - present: Create/update backup configuration (default)
+# - absent: Remove backup configuration
+state: present
+
+# DANGEROUS: Delete repository data on server when state: absent.
+# When false (default), only configuration is removed, repository data is preserved.
+# When true, repository data is permanently deleted from the server.
+# This is destructive and cannot be undone.
+borg_dangerously_delete_backups: false
+
+################################################################################
 # Borg Client User Configuration
 ################################################################################
 
