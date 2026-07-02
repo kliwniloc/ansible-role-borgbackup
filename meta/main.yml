@@ -1,6 +1,9 @@
 ---
 dependencies: []
 
+collections:
+  - community.crypto
+
 galaxy_info:
   role_name: borgbackup
   author: kliwniloc

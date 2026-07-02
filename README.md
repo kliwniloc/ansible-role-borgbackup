@@ -31,6 +31,7 @@ via ansible-galaxy
 
 ```sh
 ansible-galaxy role install kliwniloc.borgbackup
+ansible-galaxy collection install -r collections/requirements.yml
 ```
 
 ```yaml
@@ -38,10 +39,17 @@ ansible-galaxy role install kliwniloc.borgbackup
 - src: kliwniloc.borgbackup
 ```
 
+```yaml
+# collections/requirements.yml
+collections:
+  - name: community.crypto
+```
+
 via git
 
 ```sh
 ansible-galaxy role install git+https://github.com/kliwniloc/ansible-role-borgbackup.git,master
+ansible-galaxy collection install -r collections/requirements.yml
 ```
 
 ```yaml
@@ -578,7 +586,7 @@ To remove all backup configuration for a host:
 
 ## Dependencies
 
-None.
+This role requires the `community.crypto` collection for ssh key generation.
 
 ## License
 
