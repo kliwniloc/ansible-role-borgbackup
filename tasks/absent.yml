@@ -112,7 +112,7 @@
   become: true
   when:
     - base_script_stat.stat.exists
-    - ('ANSIBLE MANAGED BLOCK' not in (base_script_content.content | b64decode))
+    - ('ANSIBLE MANAGED BLOCK for ' not in (base_script_content.content | b64decode))
 
 - name: Remove per-repo SSH private key
   ansible.builtin.file:

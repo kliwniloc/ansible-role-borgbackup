@@ -18,17 +18,101 @@
     state: present
   become: true
 
+- name: Insert header block into backup script
+  ansible.builtin.blockinfile:
+    path: "{{ script_location }}"
+    marker: "## {mark} ANSIBLE MANAGED BLOCK borg-header"
+    insertafter: ^#!/bin/bash
+    block: |
+      # Highest exit code that any borg command in this script returned.
+      global_exit=0
+
+      # Keep the highest exit code as the global exit code.
+      fold_exit() {
+          [ "$1" -gt "${global_exit}" ] && global_exit="$1"
+          return 0
+      }
+
+      info() {
+          printf "\n%s %s\n\n" "$(date)" "$*" >&2
+      }
+  become: true
+
+- name: Insert footer block into backup script
+  ansible.builtin.blockinfile:
+    path: "{{ script_location }}"
+    marker: "## {mark} ANSIBLE MANAGED BLOCK borg-footer"
+    block: |
+      if [ "${global_exit}" -eq 0 ]; then
+          info "Backup, Prune, and Compact finished successfully"
+      elif [ "${global_exit}" -eq 1 ]; then
+          info "Backup, Prune, and/or Compact finished with warnings"
+      else
+          info "Backup, Prune, and/or Compact finished with errors"
+      fi
+
+      exit "${global_exit}"
+  become: true
+
 - name: Insert Backup job block into scripts
   ansible.builtin.blockinfile:
     path: "{{ script_location }}"
     marker: "## {mark} ANSIBLE MANAGED BLOCK for {{ borg_server_host_url }}/{{ borg_repo_name }}"
+    insertbefore: ^## BEGIN ANSIBLE MANAGED BLOCK borg-footer
     block: |
+      {% set borg_repo_url = borg_server_user ~ '@' ~ borg_server_host_url ~ ':' ~ borg_server_user_home ~ '/' ~ borg_repo_name %}
       export BORG_PASSPHRASE={{ borg_passphrase | quote }}
       {% if borg_ssh_key_per_repo %}
       export BORG_RSH="ssh -i {{ borg_ssh_key_path }}"
       {% endif %}
+      info "Creating backup in {{ borg_repo_name }}"
       borg create -C {{ borg_compression }}{% if borg_create_additional_arguments %} {{ borg_create_additional_arguments }}{% endif %} \
-      {{ borg_server_user }}@{{ borg_server_host_url }}:{{ borg_server_user_home }}/{{ borg_repo_name }}::{{ borg_backup_name_format }} \
+      {{ borg_repo_url }}::{{ borg_backup_name_format }} \
       {{ borg_included_dirs | map('quote') | join(' ') }} \
       {% for e in (borg_excluded_dirs | map('quote')) %} --exclude {{ e }} {% endfor %}
+
+      fold_exit $?
+      {% if borg_prune_effective | bool %}
+
+      # Keep the configured amount of archives of THIS machine. The archive
+      # glob is very important to limit prune's operation to this machine's
+      # archives and not apply it to other machines' archives also.
+      info "Pruning repository {{ borg_repo_name }}"
+      borg prune \
+          --list \
+          --show-rc \
+          --glob-archives {{ borg_prune_glob_archives | quote }} \
+      {% if borg_prune_keep_within | string | trim %}
+          --keep-within {{ borg_prune_keep_within }} \
+      {% endif %}
+      {% if borg_prune_keep_hourly | string | trim %}
+          --keep-hourly {{ borg_prune_keep_hourly }} \
+      {% endif %}
+      {% if borg_prune_keep_daily | string | trim %}
+          --keep-daily {{ borg_prune_keep_daily }} \
+      {% endif %}
+      {% if borg_prune_keep_weekly | string | trim %}
+          --keep-weekly {{ borg_prune_keep_weekly }} \
+      {% endif %}
+      {% if borg_prune_keep_monthly | string | trim %}
+          --keep-monthly {{ borg_prune_keep_monthly }} \
+      {% endif %}
+      {% if borg_prune_keep_yearly | string | trim %}
+          --keep-yearly {{ borg_prune_keep_yearly }} \
+      {% endif %}
+      {% if borg_prune_additional_arguments %}
+          {{ borg_prune_additional_arguments }} \
+      {% endif %}
+          {{ borg_repo_url }}
+
+      fold_exit $?
+      {% endif %}
+      {% if borg_compact_effective | bool %}
+
+      # Actually free repo disk space by compacting segments.
+      info "Compacting repository {{ borg_repo_name }}"
+      borg compact {{ borg_repo_url }}
+
+      fold_exit $?
+      {% endif %}
   become: true

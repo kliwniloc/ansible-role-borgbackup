@@ -110,6 +110,20 @@ class TestMultiInstanceDelete:
         assert "/opt/borg/multi-repo-a" not in content
         assert content.count("borg create") == 1
 
+    def test_base_script_keeps_exit_code_handling(self, host):
+        hostname = host.backend.get_hostname()
+        if hostname != "borg-client-multi-delete":
+            return
+
+        base_script = host.file("/usr/local/bin/run_borg_backup")
+        assert base_script.exists
+        content = base_script.content_string
+        assert content.count("global_exit=0") == 1
+        assert content.count('exit "${global_exit}"') == 1
+        assert content.count("borg prune") == 1
+        assert content.count("borg compact") == 1
+        assert host.run("bash -n /usr/local/bin/run_borg_backup").rc == 0
+
     def test_shared_ssh_key_kept(self, host):
         hostname = host.backend.get_hostname()
         if hostname != "borg-client-multi-delete":

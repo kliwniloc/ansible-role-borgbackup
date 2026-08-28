@@ -110,3 +110,16 @@ systemctl start borg_backup@NEW-VALUE.timer
 - Comprehensive test suite including disaster recovery scenarios
 - Negative security tests for cross-host repository isolation
 - Appendix-only repository mode (`borg_mode_append_only`)
+- Automatic pruning after every backup (`borg_prune_enabled`, disabled by
+  default) with a user-defined retention policy (`borg_prune_keep_hourly`,
+  `borg_prune_keep_daily`, `borg_prune_keep_weekly`, `borg_prune_keep_monthly`,
+  `borg_prune_keep_yearly`, `borg_prune_keep_within`), archive glob
+  (`borg_prune_glob_archives`) and additional arguments
+  (`borg_prune_additional_arguments`). The role ships no retention policy,
+  pruning only happens once you configure one
+- Automatic repository compaction (`borg_compact_enabled`, disabled by default)
+  to actually free the disk space that pruning marked as deleted
+- Pruning and compacting are skipped for append-only repositories, which the
+  borg server would refuse anyway
+- Backup scripts exit with the highest exit code of all borg commands they run,
+  so systemd reports prune and compact failures as well

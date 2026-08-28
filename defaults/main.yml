@@ -189,6 +189,67 @@ borg_decryption_keys_yaml_path: "{{ inventory_dir }}/decryption_keys.yml"
 borg_backup_script_location: /usr/local/bin/run_borg_backup
 
 ################################################################################
+# Borg Pruning and Compacting Configuration
+# See: https://borgbackup.readthedocs.io/en/stable/quickstart.html#remote-repos
+################################################################################
+
+# Whether to prune old archives after every backup run.
+# Borg never removes archives on its own, so without pruning the repository
+# grows indefinitely. When enabled, `borg prune` runs directly after
+# `borg create` in the backup script.
+# This is disabled by default because only you can decide how long your backups
+# have to be kept. Enable it together with a retention policy below.
+# Note: Pruning is skipped automatically when borg_mode_append_only is true,
+# since the borg server denies any deletion coming from the client.
+borg_prune_enabled: false
+
+# Archive glob that limits which archives prune considers (--glob-archives).
+# This is very important as it limits prune's operation to this machine's
+# archives and does not apply it to other machines' archives in the same
+# repository.
+# The glob has to match the archives created with borg_backup_name_format.
+# See https://borgbackup.readthedocs.io/en/stable/usage/prune.html
+borg_prune_glob_archives: "{hostname}-*"
+
+# Retention policy for `borg prune`, i.e. how many archives of which age are
+# kept. An empty string means that the corresponding --keep-* option is not
+# passed to borg at all.
+# There is no default policy, you have to pick one that fits your backups.
+# At least one of them has to be set while borg_prune_enabled is true, since
+# borg refuses to prune without a retention policy.
+# Keeping 7 daily, 4 weekly and 6 monthly archives, as used in the borg
+# documentation, is a reasonable starting point:
+# borg_prune_keep_daily: 7
+# borg_prune_keep_weekly: 4
+# borg_prune_keep_monthly: 6
+borg_prune_keep_hourly: ""
+borg_prune_keep_daily: ""
+borg_prune_keep_weekly: ""
+borg_prune_keep_monthly: ""
+borg_prune_keep_yearly: ""
+
+# Keep all archives within this time range, independently of the --keep-*
+# counts above (--keep-within). Format: a number followed by H (hours), d
+# (days), w (weeks), m (months) or y (years).
+# Example: "7d" keeps every archive of the last seven days.
+borg_prune_keep_within: ""
+
+# Additional arguments passed to `borg prune`.
+# These are appended to the command line after all role-defined options,
+# allowing user-specified options to override defaults.
+# Example: "--keep-last 3 --save-space"
+# See: https://borgbackup.readthedocs.io/en/stable/usage/prune.html
+borg_prune_additional_arguments: ""
+
+# Whether to compact the repository after pruning.
+# `borg prune` only marks the data as deleted, `borg compact` is what actually
+# frees the disk space on the borg server, so enable this together with
+# borg_prune_enabled.
+# Note: Compacting is skipped automatically when borg_mode_append_only is true,
+# since the borg server refuses compaction for append-only clients.
+borg_compact_enabled: false
+
+################################################################################
 # Borg Backup SystemD configuration
 ################################################################################
 

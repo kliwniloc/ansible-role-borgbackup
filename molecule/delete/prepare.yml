@@ -60,6 +60,11 @@
         state: present
         borg_repo_name: multi-repo-a
         borg_backup_argument: multi-repo-a
+        borg_prune_enabled: true
+        borg_prune_keep_daily: 7
+        borg_prune_keep_weekly: 4
+        borg_prune_keep_monthly: 6
+        borg_compact_enabled: true
         borg_included_dirs:
           - /etc
         borg_systemd_oncalendar: "*-*-* 02:00:00"
@@ -69,6 +74,11 @@
         state: present
         borg_repo_name: multi-repo-b
         borg_backup_argument: multi-repo-b
+        borg_prune_enabled: true
+        borg_prune_keep_daily: 7
+        borg_prune_keep_weekly: 4
+        borg_prune_keep_monthly: 6
+        borg_compact_enabled: true
         borg_included_dirs:
           - /home
         borg_systemd_oncalendar: "*-*-* 04:00:00"

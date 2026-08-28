@@ -229,6 +229,82 @@ borg_systemd_oncalendar: "*-*-* 02:00:00"
 borg_systemd_accuracysec: 60min
 ```
 
+### Pruning and Compacting
+
+Borg never removes archives on its own, so a repository grows with every backup
+until you prune it. The role can prune after every backup, as recommended in the
+[Borg documentation](https://borgbackup.readthedocs.io/en/stable/quickstart.html#remote-repos):
+`borg prune` runs directly after `borg create`, followed by `borg compact`,
+which is what actually frees the disk space on the Borg server.
+
+Pruning is disabled by default. To prune regularly, enable it and say how many archives of which age you want to keep:
+
+```yaml
+borg_prune_enabled: true
+borg_prune_keep_daily: 7
+borg_prune_keep_weekly: 4
+borg_prune_keep_monthly: 6
+borg_compact_enabled: true
+```
+
+The policy above keeps 7 daily, 4 weekly and 6 monthly archives, which is the
+example from the Borg documentation. Every archive outside of the policy is deleted on the next backup run.
+
+These are all available options:
+
+```yaml
+borg_prune_enabled: false
+borg_prune_glob_archives: "{hostname}-*"
+borg_prune_keep_hourly: "" # "" leaves the option out
+borg_prune_keep_daily: ""
+borg_prune_keep_weekly: ""
+borg_prune_keep_monthly: ""
+borg_prune_keep_yearly: ""
+borg_prune_keep_within: "" # e.g. "7d" to keep everything of the last 7 days
+borg_prune_additional_arguments: ""
+borg_compact_enabled: false
+```
+
+An empty string means the corresponding `--keep-*` option is not passed to Borg
+at all. At least one of the `borg_prune_keep_*` variables has to be set while
+`borg_prune_enabled` is true, otherwise the role fails, since Borg refuses to
+prune without a retention policy.
+
+Enable `borg_compact_enabled` together with pruning. `borg prune` only marks
+the data as deleted, without `borg compact` the repository never shrinks on the
+Borg server.
+
+Like the schedule, the retention is configured per backup target: every role
+invocation (see `borg_backup_argument`) prunes its own repository in its own
+script and timer, and `{{ borg_backup_script_location }}` prunes each
+repository with the policy configured for it. Unlike `borg_mode_append_only`
+and `borg_storage_quota`, these settings are purely client-side, so
+repositories on the same host do not have to agree on them.
+
+> [!IMPORTANT]
+> `borg_prune_glob_archives` has to match the archives created with
+> `borg_backup_name_format`. It limits pruning to the archives of this machine
+> so that archives of other machines in the same repository are never deleted.
+> If you customize `borg_backup_name_format`, customize the glob accordingly:
+
+```yaml
+borg_backup_name_format: "backup-{hostname}-{now:%Y-%m-%dT%H:%M:%S}"
+borg_prune_glob_archives: "backup-{hostname}-*"
+```
+
+`borg_prune_additional_arguments` works like
+`borg_create_additional_arguments` and is appended after all role-defined
+options of `borg prune`:
+
+```yaml
+borg_prune_additional_arguments: "--save-space --keep-last 3"
+```
+
+The backup script exits with the highest exit code of all Borg commands it ran,
+so a failing prune or compact is reported by the systemd service just like a
+failing backup. See `borg_backup_service_successful_exit_status` if you do not
+want warnings (exit code 1) to fail the service.
+
 ## Example Playbooks
 
 ### Simple Playbook
@@ -307,6 +383,12 @@ separate systemd timer units.
         borg_included_dirs:
           - /etc
         borg_systemd_oncalendar: "*-*-* 02:00:00"
+        # Configs are small, keep a long history of them
+        borg_prune_enabled: true
+        borg_prune_keep_daily: 7
+        borg_prune_keep_weekly: 4
+        borg_prune_keep_monthly: 12
+        borg_compact_enabled: true
 
     - role: kliwniloc.borgbackup
       vars:
@@ -318,6 +400,12 @@ separate systemd timer units.
         borg_excluded_dirs:
           - /home/*/.cache
         borg_systemd_oncalendar: "*-*-* 04:00:00"
+        # User data is large, keep a shorter history of it
+        borg_prune_enabled: true
+        borg_prune_keep_within: 7d
+        borg_prune_keep_weekly: 4
+        borg_prune_keep_monthly: 3
+        borg_compact_enabled: true
 ```
 
 This creates:
@@ -326,6 +414,10 @@ This creates:
 - Two systemd timers: `borg_backup@configs.timer` and `borg_backup@home-data.timer`
 - A single SSH keypair shared between both repositories
 - A single `authorized_keys` entry with both repositories in `--restrict-to-repository`
+- A separate retention policy per repository, applied by its own timer
+
+Each repository is pruned with its own policy. Leave `borg_prune_enabled` unset
+for a repository whose archives you want to keep forever.
 
 ## Important Behaviors and Limitations
 
@@ -366,6 +458,16 @@ roles:
       borg_repo_name: home-data
       borg_storage_quota: 50G # ERROR: inconsistent
 ```
+
+### Append-Only Repositories Are Not Pruned
+
+A Borg server denies deletion and compaction requests coming from append-only
+clients. Whenever `borg_mode_append_only` is enabled, the role therefore leaves
+`borg prune` and `borg compact` out of the backup script, regardless of
+`borg_prune_enabled` and `borg_compact_enabled`, and prints a message saying so.
+
+Clean up append-only repositories on the Borg server itself, see
+<https://borgbackup.readthedocs.io/en/stable/usage/notes.html#append-only-mode-forbid-compaction>.
 
 ### Per-Repo SSH Keys for Independent Settings
 

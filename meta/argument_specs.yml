@@ -126,6 +126,56 @@ argument_specs:
         required: false
         default: /usr/local/bin/run_borg_backup
 
+      borg_prune_enabled:
+        type: bool
+        required: false
+        default: false
+
+      borg_prune_glob_archives:
+        type: str
+        required: false
+        default: "{hostname}-*"
+
+      borg_prune_keep_hourly:
+        type: raw
+        required: false
+        default: ""
+
+      borg_prune_keep_daily:
+        type: raw
+        required: false
+        default: ""
+
+      borg_prune_keep_weekly:
+        type: raw
+        required: false
+        default: ""
+
+      borg_prune_keep_monthly:
+        type: raw
+        required: false
+        default: ""
+
+      borg_prune_keep_yearly:
+        type: raw
+        required: false
+        default: ""
+
+      borg_prune_keep_within:
+        type: str
+        required: false
+        default: ""
+
+      borg_prune_additional_arguments:
+        type: str
+        required: false
+        default: ""
+
+      borg_compact_enabled:
+        type: bool
+        required: false
+        default: false
+
       borg_backup_timer_name:
         type: str
         required: false

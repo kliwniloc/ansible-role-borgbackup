@@ -23,6 +23,43 @@
       Please ensure the user has a valid home directory before running this role.
   when: not user_home_stat.stat.exists
 
+- name: Fail if pruning is enabled without a retention policy
+  ansible.builtin.fail:
+    msg: |
+      borg_prune_enabled is true for repository {{ borg_repo_name }} but no
+      retention policy is configured.
+      Set at least one of borg_prune_keep_hourly, borg_prune_keep_daily,
+      borg_prune_keep_weekly, borg_prune_keep_monthly, borg_prune_keep_yearly
+      or borg_prune_keep_within, since borg refuses to prune without one.
+  when:
+    - borg_prune_enabled | bool
+    - not (borg_mode_append_only | bool)
+    - >-
+      [
+        borg_prune_keep_hourly,
+        borg_prune_keep_daily,
+        borg_prune_keep_weekly,
+        borg_prune_keep_monthly,
+        borg_prune_keep_yearly,
+        borg_prune_keep_within
+      ] | map('string') | map('trim') | reject('eq', '') | list | length == 0
+
+- name: Compute effective prune and compact settings
+  ansible.builtin.set_fact:
+    borg_prune_effective: "{{ (borg_prune_enabled | bool) and not (borg_mode_append_only | bool) }}"
+    borg_compact_effective: "{{ (borg_compact_enabled | bool) and not (borg_mode_append_only | bool) }}"
+
+- name: Warn that append-only mode disables pruning and compacting
+  ansible.builtin.debug:
+    msg: >-
+      borg_mode_append_only is enabled for repository {{ borg_repo_name }}, so
+      `borg prune` and `borg compact` are left out of the backup script. The
+      borg server denies deletion and compaction requests from append-only
+      clients, clean up old archives on the borg server instead.
+  when:
+    - borg_mode_append_only | bool
+    - (borg_prune_enabled | bool) or (borg_compact_enabled | bool)
+
 - name: Check readability of included paths
   ansible.builtin.stat:
     path: "{{ item }}"
