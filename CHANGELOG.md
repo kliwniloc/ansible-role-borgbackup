@@ -2,9 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
-## [Unreleased]
+## [2.0.0]
 
-<!-- TODO: High level overview of new major release -->
+Version 2.0.0 expands into complete multi-repository backup management. It adds
+multi-instance and non-root client support, configurable repository security
+and quotas, automatic prune and compact jobs, and managed repository removal.
+
+The release also moves backup jobs to repository-specific scripts, adds
+configuration and backup-source validation, and changes the exported decryption
+key format. Review the breaking changes and migration instructions below before
+upgrading an existing installation.
 
 ### Breaking Changes
 
