@@ -73,6 +73,8 @@ class TestBorgSSHSetup:
             "borg-client-multi",
             "borg-client-nonroot",
             "borg-client-multi-keys",
+            "borg-client-transition",
+            "borg-client-validation",
         )
         for line in content.split("\n"):
             if not line.strip():

@@ -102,6 +102,124 @@ argument_specs:
         required: false
         default: ""
 
+      borg_prune_enabled:
+        type: bool
+        required: false
+        default: false
+
+      borg_prune_trigger:
+        type: str
+        required: false
+        default: after_backup
+        choices:
+          - after_backup
+          - timer
+
+      borg_prune_additional_arguments:
+        type: str
+        required: false
+        default: ""
+
+      borg_prune_glob_archives:
+        type: str
+        required: false
+        default: "{hostname}-*"
+
+      borg_prune_force:
+        type: bool
+        required: false
+        default: false
+
+      borg_prune_stats:
+        type: bool
+        required: false
+        default: true
+
+      borg_prune_list:
+        type: bool
+        required: false
+        default: false
+
+      borg_prune_save_space:
+        type: bool
+        required: false
+        default: false
+
+      borg_prune_checkpoint_interval:
+        type: int
+        required: false
+        default: 1800
+
+      borg_prune_keep_within:
+        type: str
+        required: false
+        default: ""
+
+      borg_prune_keep_last:
+        type: str
+        required: false
+        default: ""
+
+      borg_prune_keep_minutely:
+        type: str
+        required: false
+        default: ""
+
+      borg_prune_keep_hourly:
+        type: str
+        required: false
+        default: ""
+
+      borg_prune_keep_daily:
+        type: str
+        required: false
+        default: ""
+
+      borg_prune_keep_weekly:
+        type: str
+        required: false
+        default: ""
+
+      borg_prune_keep_monthly:
+        type: str
+        required: false
+        default: ""
+
+      borg_prune_keep_13weekly:
+        type: str
+        required: false
+        default: ""
+
+      borg_prune_keep_3monthly:
+        type: str
+        required: false
+        default: ""
+
+      borg_prune_keep_yearly:
+        type: str
+        required: false
+        default: ""
+
+      borg_prune_compact_enabled:
+        type: bool
+        required: false
+        default: true
+
+      borg_compact_additional_arguments:
+        type: str
+        required: false
+        default: ""
+
+      borg_compact_cleanup_commits:
+        type: bool
+        required: false
+        default: false
+
+      borg_compact_threshold:
+        type: int
+        required: false
+        default: 10
+
       borg_included_dirs:
         type: list
         elements: str
@@ -126,6 +244,11 @@ argument_specs:
         required: false
         default: /usr/local/bin/run_borg_backup
 
+      borg_prune_script_location:
+        type: str
+        required: false
+        default: /usr/local/bin/run_borg_prune
+
       borg_backup_timer_name:
         type: str
         required: false
@@ -135,6 +258,16 @@ argument_specs:
         type: str
         required: false
         default: borg_backup
+
+      borg_prune_timer_name:
+        type: str
+        required: false
+        default: borg_prune
+
+      borg_prune_service_name:
+        type: str
+        required: false
+        default: borg_prune
 
       borg_backup_argument:
         type: str
@@ -147,12 +280,28 @@ argument_specs:
         required: false
         default: []
 
+      borg_prune_service_successful_exit_status:
+        type: list
+        elements: str
+        required: false
+        default: []
+
       borg_systemd_oncalendar:
         type: str
         required: false
         default: "*-*-* 02:00:00"
 
       borg_systemd_accuracysec:
+        type: str
+        required: false
+        default: 60min
+
+      borg_prune_systemd_oncalendar:
+        type: str
+        required: false
+        default: "*-*-* 03:30:00"
+
+      borg_prune_systemd_accuracysec:
         type: str
         required: false
         default: 60min

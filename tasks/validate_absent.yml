@@ -1,0 +1,10 @@
+---
+- name: Validate absent-state variables
+  ansible.builtin.assert:
+    that:
+      - borg_repo_name | length > 0
+      - borg_server_user_home | length > 0
+      - borg_backup_script_location | length > 0
+    fail_msg: >-
+      Invalid configuration for state=absent. Ensure borg_repo_name,
+      borg_server_user_home, and borg_backup_script_location are set.

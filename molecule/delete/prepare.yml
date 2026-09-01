@@ -44,6 +44,10 @@
         borg_included_dirs:
           - /etc
         borg_excluded_dirs: []
+        borg_prune_enabled: true
+        borg_prune_trigger: timer
+        borg_prune_keep_last: "2"
+        borg_prune_glob_archives: "{hostname}-*"
 
 - name: Create multi-instance backup (shared key)
   hosts: borg-client-multi-delete

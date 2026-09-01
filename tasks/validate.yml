@@ -1,0 +1,8 @@
+---
+- name: Validate present-state configuration
+  ansible.builtin.include_tasks: validate_present.yml
+  when: state == "present"
+
+- name: Validate absent-state configuration
+  ansible.builtin.include_tasks: validate_absent.yml
+  when: state == "absent"

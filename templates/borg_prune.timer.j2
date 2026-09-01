@@ -1,0 +1,11 @@
+[Unit]
+Description=Runs borgbackup prune/compact retention job (ANSIBLE MANAGED)
+Requires={{ borg_prune_service_name }}{{ "@" if borg_backup_argument != "" }}{{ borg_backup_argument }}.service
+
+[Timer]
+Unit={{ borg_prune_service_name }}{{ "@" if borg_backup_argument != "" }}{{ borg_backup_argument }}.service
+OnCalendar={{ borg_prune_systemd_oncalendar }}
+AccuracySec={{ borg_prune_systemd_accuracysec }}
+
+[Install]
+WantedBy=timers.target

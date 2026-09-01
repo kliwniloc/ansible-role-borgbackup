@@ -1,4 +1,7 @@
 ---
+- name: Validate role configuration
+  ansible.builtin.include_tasks: validate.yml
+
 - name: Install dependencies
   ansible.builtin.include_tasks: installation.yml
   when: state == "present"

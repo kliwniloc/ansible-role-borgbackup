@@ -51,6 +51,22 @@ platforms:
     networks:
       - name: molecule-container-net
 
+  - name: borg-client-transition
+    image: ${MOLECULE_DISTRO_CLIENT:-debian:12}
+    dockerfile: ../Dockerfile.j2
+    pre_build_image: false
+    privileged: true
+    networks:
+      - name: molecule-container-net
+
+  - name: borg-client-validation
+    image: ${MOLECULE_DISTRO_CLIENT:-debian:12}
+    dockerfile: ../Dockerfile.j2
+    pre_build_image: false
+    privileged: true
+    networks:
+      - name: molecule-container-net
+
   - name: borg-server
     image: ${MOLECULE_DISTRO_SERVER:-debian:12}
     dockerfile: ../Dockerfile.j2
@@ -71,6 +87,7 @@ provisioner:
   name: ansible
   playbooks:
     converge: ${MOLECULE_PLAYBOOK:-converge.yml}
+    side_effect: side_effect.yml
 
 verifier:
   name: testinfra
